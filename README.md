@@ -27,6 +27,7 @@ device with SwiftData, so the app works offline. When you sign in to a Sforza se
 
 ## Contents
 
+- [Screenshots](#screenshots)
 - [Features](#features)
 - [App map](#app-map)
 - [Architecture](#architecture)
@@ -37,6 +38,34 @@ device with SwiftData, so the app works offline. When you sign in to a Sforza se
 - [Getting started](#getting-started)
 - [Privacy and security](#privacy-and-security)
 - [Credits and license](#credits-and-license)
+
+## Screenshots
+
+All screenshots use the app's built-in sample data (the fictional applicant Alex Morgan) on a fresh install.
+
+### Board and applications
+
+| Startup | Board | Application | Letters & fit |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/01-splash.png" width="200" alt="Startup animation"> | <img src="docs/screenshots/02-board.png" width="200" alt="Board"> | <img src="docs/screenshots/03-application.png" width="200" alt="Application detail"> | <img src="docs/screenshots/04-application-more.png" width="200" alt="Cover letters and fit score"> |
+
+### CVs, letters and live preview
+
+| New application | My CVs | CV live preview | Letters |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/05-new-application.png" width="200" alt="New application"> | <img src="docs/screenshots/06-cvs.png" width="200" alt="My CVs"> | <img src="docs/screenshots/07-cv-preview.png" width="200" alt="CV editor with live preview"> | <img src="docs/screenshots/08-letters.png" width="200" alt="Cover letters"> |
+
+### Knowledge, job search and My AI
+
+| Letter live preview | Knowledge | Job search | My AI |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/09-letter-preview.png" width="200" alt="Letter editor with live preview"> | <img src="docs/screenshots/10-knowledge.png" width="200" alt="Knowledge base"> | <img src="docs/screenshots/11-job-search.png" width="200" alt="Job search"> | <img src="docs/screenshots/12-my-ai.png" width="200" alt="My AI with Claude, ChatGPT and Gemini"> |
+
+### Themes
+
+| Appearance | Sakura | Space (dark) | Terminal |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/13-appearance.png" width="200" alt="Appearance settings"> | <img src="docs/screenshots/14-theme-sakura.png" width="200" alt="Sakura theme"> | <img src="docs/screenshots/15-theme-space-dark.png" width="200" alt="Space theme, dark"> | <img src="docs/screenshots/16-theme-terminal.png" width="200" alt="Terminal theme"> |
 
 ## Features
 
