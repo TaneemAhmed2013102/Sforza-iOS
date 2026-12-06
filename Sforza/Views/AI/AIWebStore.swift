@@ -93,6 +93,21 @@ final class AIWebStore: NSObject {
         }
     }
 
+    /// Erases what is written in the site's chat box and not sent yet.
+    func clear(_ site: AISite) {
+        let view = webView(for: site)
+        Task {
+            let result = try? await view.evaluateJavaScript("window.sforzaClear ? window.sforzaClear() : 'nobox'")
+            view.endEditing(true)
+            switch result as? String {
+            case "ok": show("Cleared the chat box.")
+            case "empty": show("The chat box is already empty.")
+            case "nobox": show("No chat box on this page.")
+            default: show("Couldn't clear the chat box. Select the text and delete it.")
+            }
+        }
+    }
+
     /// Saves "sforza" blocks found in copied text (when the page can't be read, or for older chats).
     func savePasted(_ text: String) {
         let blocks = Self.blocks(in: text)
@@ -243,6 +258,38 @@ final class AIWebStore: NSObject {
         box.blur();
         if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); }
         return done ? 'ok' : ('notaken: ' + box.tagName + '#' + (box.id || '') + ' has ' + (box.innerText || box.value || '').slice(0, 30));
+      };
+
+      // Empties the chat box: the request or draft not sent yet.
+      window.sforzaClear = function () {
+        var box = chatBox();
+        if (!box) { return 'nobox'; }
+        var text = function () { return (box.tagName === 'TEXTAREA' ? box.value : box.innerText || '').trim(); };
+        if (!text()) { return 'empty'; }
+        if (box.tagName === 'TEXTAREA') {
+          var setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
+          setter.call(box, '');
+          box.dispatchEvent(new Event('input', { bubbles: true }));
+        } else {
+          box.focus();
+          var range = document.createRange();
+          range.selectNodeContents(box);
+          var selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          // Deleted the way a person would, so the site's editor notices.
+          document.execCommand('delete', false);
+          if (text()) {
+            box.dispatchEvent(new InputEvent('beforeinput', { inputType: 'deleteContentBackward', bubbles: true, cancelable: true }));
+          }
+          if (text()) {
+            box.innerHTML = '<p><br></p>';
+            box.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        }
+        box.blur();
+        if (document.activeElement && document.activeElement.blur) { document.activeElement.blur(); }
+        return text() ? 'kept' : 'ok';
       };
     })();
     """

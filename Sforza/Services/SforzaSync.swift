@@ -3,9 +3,9 @@
 //  Sforza
 //
 //  Keeps the app and the Sforza account in step while signed in:
-//  • a few seconds after something changes here, it is sent to the account;
-//  • when the app opens or comes back, and whenever the account changed elsewhere (checked every 30 seconds while
-//    the app is open), what changed here is sent first and then the account is imported;
+//  • a card added here is sent to the account right away;
+//  • when the app opens or comes back, and every 10 minutes while it is open, what changed here is sent first and
+//    then the account is imported;
 //  • when the app goes to the background, anything not yet sent is sent, with the time iOS grants for it.
 //  Everything also stays in the app's own storage, so it works offline and catches up later.
 //
@@ -76,25 +76,26 @@ final class SforzaSync {
         }
     }
 
-    /// While the app is open: every 8 seconds, sends what changed here (nothing goes out when nothing changed);
-    /// every 30 seconds, asks the server whether the account changed elsewhere and imports it if so.
+    /// How often the account syncs on its own while the app is open.
+    static let interval: Duration = .seconds(10 * 60)
+
+    /// While the app is open: every 10 minutes, sends what changed here and imports what changed on the account.
     func startWatching() {
         poll?.cancel()
         poll = Task {
-            var tick = 0
             while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(8))
-                tick += 1
-                guard !Task.isCancelled, isSignedIn, !running, let context else { continue }
-                try? context.save()
-                if tick % 4 == 0, let stamps = try? await api.data("api/changes"), stamps != SyncState.changeStamps {
-                    syncLog.info("the account changed elsewhere; syncing")
-                    await run(.full)
-                } else if SforzaExport.hasChanges(context: context) {
-                    await run(.send)
-                }
+                try? await Task.sleep(for: Self.interval)
+                guard !Task.isCancelled, isSignedIn else { continue }
+                syncLog.info("automatic sync (every 10 minutes)")
+                await run(.full)
             }
         }
+    }
+
+    /// Sends what changed here right away, e.g. a card just added.
+    func sendNow() {
+        debounce?.cancel()
+        Task { await run(.send) }
     }
 
     func stopWatching() {

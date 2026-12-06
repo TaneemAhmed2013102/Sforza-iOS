@@ -16,6 +16,8 @@ struct BoardView: View {
     @State private var search = ""
     @State private var selected: JobApplication?
     @State private var showingAdd = false
+    /// The column of a card just added, to scroll to.
+    @State private var added: String?
     @State private var showingAddColumn = false
     @State private var renaming: BoardColumn?
     @State private var newName = ""
@@ -25,7 +27,9 @@ struct BoardView: View {
         NavigationStack {
             ScrollViewReader { proxy in
             ScrollView(.horizontal) {
-                LazyHStack(alignment: .top, spacing: 12) {
+                // A plain stack: the board has a handful of columns, and a lazy one kept showing an old
+                // list in a column after a card was added.
+                HStack(alignment: .top, spacing: 12) {
                     ForEach(shownColumns) { column in
                         BoardColumnView(
                             column: column,
@@ -57,6 +61,12 @@ struct BoardView: View {
                     withAnimation(.snappy) { proxy.scrollTo(first.key, anchor: .leading) }
                 }
             }
+            .onChange(of: added) {
+                guard let added else { return }
+                let key = columns.contains { $0.key == added } ? added : columns.first?.key
+                withAnimation(.snappy) { proxy.scrollTo(key, anchor: .leading) }
+                self.added = nil
+            }
             }
             .overlay {
                 if isSearching, shownColumns.isEmpty {
@@ -77,12 +87,20 @@ struct BoardView: View {
                 }
             }
             .sheet(isPresented: $showingAdd) {
-                AddApplicationView(columns: columns, applications: applications) { selected = $0 }
+                AddApplicationView(columns: columns, applications: applications) { application in
+                    // The new card shows at the top of its column, brought into view; a search could hide it.
+                    search = ""
+                    added = application.stage
+                }
             }
             .sheet(isPresented: $showingAddColumn) {
                 AddColumnView(columns: columns)
             }
-            .sheet(item: $selected) { application in
+            .sheet(item: $selected, onDismiss: {
+                // A card edited or added from a column goes to the account when it is closed.
+                try? context.save()
+                SforzaSync.shared.sendNow()
+            }) { application in
                 NavigationStack {
                     ApplicationDetailView(application: application)
                 }
@@ -142,6 +160,7 @@ struct BoardView: View {
         application.resume = main
         application.lang = main?.sourceLang
         context.insert(application)
+        try? context.save()
         selected = application
     }
 }

@@ -118,6 +118,9 @@ struct AIBrowserView: View {
                 action("Find jobs", "magnifyingglass") {
                     store.insert(AIBridge.findJobsPrompt(in: context), into: site)
                 }
+                action("Clear", "eraser") {
+                    store.clear(site)
+                }
                 // The system Paste button reads the clipboard without a permission prompt.
                 HStack(spacing: 6) {
                     PasteButton(payloadType: String.self) { strings in

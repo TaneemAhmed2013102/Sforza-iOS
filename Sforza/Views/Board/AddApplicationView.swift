@@ -153,8 +153,11 @@ struct AddApplicationView: View {
             application.appliedOn = .now
         }
         context.insert(application)
-        dismiss()
+        // Saved at once so the board shows it straight away, and sent to the account without waiting for the next sync.
+        try? context.save()
+        SforzaSync.shared.sendNow()
         onCreated(application)
+        dismiss()
     }
 
     /// Fills the form from the posting's link.
